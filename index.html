@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Netraa Ingale</title>
+  <meta name="description" content="Portfolio of Netraa Ingale featuring interactive scroll-driven storytelling, creative development, and modern digital experiences.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="is-loading">
+
+  <!-- Preloader Screen -->
+  <div id="preloader" class="preloader">
+    <div class="preloader-content">
+      <div class="preloader-avatar-ring">
+        <div class="ring-pulse"></div>
+        <div class="ring-core">
+          <span class="avatar-emoji">✨</span>
+        </div>
+      </div>
+      <h2 class="preloader-title">Netraa Ingale</h2>
+      <p class="preloader-status" id="preloader-status">Initializing visual experience...</p>
+      <div class="preloader-bar-wrap">
+        <div class="preloader-bar" id="preloader-bar"></div>
+      </div>
+      <div class="preloader-counter" id="preloader-counter">0%</div>
+    </div>
+  </div>
+
+  <!-- Ambient Cursor Glow Effect -->
+  <div class="cursor-glow" id="cursor-glow"></div>
+
+
+  <!-- Global Glass Navbar -->
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a href="#hero-track" class="brand-logo" id="brand-logo">
+        <span class="logo-badge">NI</span>
+        <span class="logo-text">Netraa<span class="highlight">.portfolio</span></span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#about" class="nav-link" id="nav-about">About</a>
+        <a href="#skills" class="nav-link" id="nav-skills">Skills</a>
+        <a href="#contact" class="nav-link" id="nav-contact">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          <span class="status-text">Available</span>
+        </div>
+        <a href="#contact" class="btn-header-cta" id="btn-header-cta">Let's Connect</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================== -->
+  <!-- HERO SCROLL ANIMATION TRACK (Sequential Scrub)  -->
+  <!-- ============================================== -->
+  <section class="hero-scroll-track" id="hero-track" aria-label="Interactive Hero Storyline">
+    <div class="hero-sticky-viewport" id="hero-sticky">
+
+      <!-- Dynamic Ambient Atmosphere Behind Canvas -->
+      <div class="hero-ambient-aura" id="hero-aura"></div>
+
+      <!-- Canvas for High-DPI Video-to-Frame Animation -->
+      <canvas id="hero-canvas" class="hero-canvas"></canvas>
+
+      <!-- Vignette Overlay for Seamless Cinematic Transition -->
+      <div class="hero-vignette" id="hero-vignette"></div>
+
+      <!-- Minimal Bottom Scroll Prompt (Non-intrusive) -->
+      <div class="hero-scroll-hint" id="hero-scroll-hint">
+        <span class="scroll-mouse-icon">
+          <span class="scroll-dot"></span>
+        </span>
+        <span class="scroll-hint-text">Scroll to animate</span>
+      </div>
+
+      <!-- Live Scrubbing HUD Indicator -->
+      <div class="hero-hud">
+        <div class="hud-progress-track">
+          <div class="hud-progress-fill" id="hud-progress-bar"></div>
+        </div>
+        <a href="#about" class="hud-skip-btn" id="hud-skip-btn">
+          <span>Skip to overview</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M12 5v14M19 12l-7 7-7-7"/>
+          </svg>
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ============================================== -->
+  <!-- MAIN PORTFOLIO CONTENT (After Scroll Sequence)  -->
+  <!-- ============================================== -->
+  <main class="main-content" id="main-content">
+
+    <!-- Transition Portal Header -->
+    <section class="portal-welcome-section" id="overview">
+      <div class="container">
+        <div class="welcome-box">
+          <h2 class="welcome-title">
+            The Digital Portfolio of <span class="gradient-text">Netraa</span>
+          </h2>
+          <p class="welcome-lead">
+            Welcome to my portfolio! I’m an AI &amp; Data Science student passionate about building creative projects, exploring intelligent technologies, and turning ideas into practical digital experiences.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="section about-section" id="about">
+      <div class="container">
+        <div class="section-badge">ABOUT ME</div>
+        <h2 class="section-title">
+          Creative Thinking <span class="gradient-text">Meets Technology</span>
+        </h2>
+        
+        <div class="about-grid">
+          <div class="about-card main-bio-card">
+            <h3 class="card-headline">Turning ideas into digital experiences</h3>
+            <ul class="bio-bullet-list">
+              <li>Third-year BTech student specializing in Artificial Intelligence and Data Science</li>
+              <li>Interested in creative design and web development</li>
+              <li>Enjoy building practical digital projects</li>
+            </ul>
+            <div class="bio-actions">
+              <a href="#contact" class="btn-primary">Let's Connect</a>
+              <a href="#skills" class="btn-secondary">Explore Skills</a>
+            </div>
+          </div>
+
+          <div class="about-stats-column">
+            <div class="stat-card">
+              <span class="stat-label stat-pillar-title">💻 Web Development</span>
+              <p class="stat-desc">Building creative and responsive websites.</p>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label stat-pillar-title">🎨 Creative Design</span>
+              <p class="stat-desc">Turning ideas into engaging visual experiences.</p>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label stat-pillar-title">🚀 Project Development</span>
+              <p class="stat-desc">Learning by building practical, real-world projects.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skills & Tech Matrix -->
+    <section class="section skills-section" id="skills">
+      <div class="container">
+        <div class="section-badge">CAPABILITIES</div>
+        <h2 class="section-title">
+          Technical Skills &amp; <span class="gradient-text">Core Competencies</span>
+        </h2>
+        <div class="department-role-block">
+          <p class="department-role-heading"><strong>Department Role</strong></p>
+          <p class="department-role-text">Active Core Member &bull; AI &amp; DS Department Committee</p>
+        </div>
+        <p class="section-subtitle">
+          Building a strong technical foundation through programming, creative problem-solving, and hands-on project development. Focused on applying concepts, exploring new tools, and continuously improving my development skills.
+        </p>
+
+        <!-- Category Filter Tabs -->
+        <div class="skills-filter-tabs">
+          <button class="filter-btn active" data-category="all">All Skills</button>
+          <button class="filter-btn" data-category="programming">Programming</button>
+          <button class="filter-btn" data-category="web">Web Development</button>
+          <button class="filter-btn" data-category="creative">Creative Thinking</button>
+        </div>
+
+        <div class="skills-grid minimal-skills-grid" id="skills-grid">
+          
+          <div class="skill-card minimal-skill-card" data-category="programming">
+            <span class="skill-icon">🐍</span>
+            <h4 class="skill-name">Python</h4>
+          </div>
+
+          <div class="skill-card minimal-skill-card" data-category="programming">
+            <span class="skill-icon">⚙️</span>
+            <h4 class="skill-name">C Programming</h4>
+          </div>
+
+          <div class="skill-card minimal-skill-card" data-category="programming">
+            <span class="skill-icon">💻</span>
+            <h4 class="skill-name">C++</h4>
+          </div>
+
+          <div class="skill-card minimal-skill-card" data-category="programming">
+            <span class="skill-icon">☕</span>
+            <h4 class="skill-name">Java</h4>
+          </div>
+
+          <div class="skill-card minimal-skill-card" data-category="web">
+            <span class="skill-icon">🌐</span>
+            <h4 class="skill-name">HTML & CSS</h4>
+          </div>
+
+          <div class="skill-card minimal-skill-card" data-category="web programming">
+            <span class="skill-icon">⚡</span>
+            <h4 class="skill-name">JavaScript</h4>
+          </div>
+
+          <div class="skill-card minimal-skill-card" data-category="creative">
+            <span class="skill-icon">🎨</span>
+            <h4 class="skill-name">Creative UI & Design</h4>
+          </div>
+
+          <div class="skill-card minimal-skill-card" data-category="programming web creative">
+            <span class="skill-icon">🚀</span>
+            <h4 class="skill-name">Project Development</h4>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact & Connect Section -->
+    <section class="section contact-section" id="contact">
+      <div class="container">
+        <div class="contact-card">
+          <div class="contact-header">
+            <div class="section-badge">GET IN TOUCH</div>
+            <h2 class="contact-title">Let's Build Something <span class="gradient-text">Meaningful</span></h2>
+            <p class="contact-subtitle">
+              Have a project idea, collaboration opportunity, or just want to connect? I'd love to hear from you. I'm always open to learning, sharing ideas, and exploring new opportunities.
+            </p>
+          </div>
+
+          <div class="contact-grid">
+            
+            <!-- Quick Contact Channels -->
+            <div class="contact-info-col">
+              <div class="info-block">
+                <span class="info-label">Direct Email</span>
+                <div class="email-copy-wrap">
+                  <a href="mailto:netraaingale@gmail.com" class="email-text" id="email-address">netraaingale@gmail.com</a>
+                  <button class="btn-copy-email" id="btn-copy-email" title="Copy email address">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <span id="copy-text">Copy</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="info-block">
+                <span class="info-label">Social & Code</span>
+                <div class="social-links-row">
+                  <a href="https://github.com/netra2806" target="_blank" rel="noopener noreferrer" class="social-chip social-icon-link" aria-label="GitHub" title="GitHub">
+                    <i class="bi bi-github"></i>
+                  </a>
+                  <a href="https://www.linkedin.com/in/netraaingale" target="_blank" rel="noopener noreferrer" class="social-chip social-icon-link" aria-label="LinkedIn" title="LinkedIn">
+                    <i class="bi bi-linkedin"></i>
+                  </a>
+                  <a href="https://www.instagram.com/netraa.i?vrfl=dGpqbWhvNm92ZXQ4&amp;utm_source=qr" target="_blank" rel="noopener noreferrer" class="social-chip social-icon-link" aria-label="Instagram" title="Instagram">
+                    <i class="bi bi-instagram"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Message Form -->
+            <div class="contact-form-col">
+              <form class="contact-form" id="contact-form" action="https://formsubmit.co/netraaingale@gmail.com" method="POST">
+                <!-- FormSubmit Configuration -->
+                <input type="hidden" name="_subject" value="New Portfolio Message via netraa.online">
+                <input type="hidden" name="_template" value="table">
+                <input type="text" name="_honey" class="hidden" style="display: none;" tabindex="-1" autocomplete="off">
+                <input type="hidden" name="_next" id="form-redirect-url" value="">
+
+                <div class="form-group">
+                  <label for="form-name">Your Name</label>
+                  <input type="text" id="form-name" name="name" placeholder="What's your name?" required>
+                </div>
+                <div class="form-group">
+                  <label for="form-email">Your Email</label>
+                  <input type="email" id="form-email" name="email" placeholder="Where can I reach you back?" required>
+                </div>
+                <div class="form-group">
+                  <label for="form-message">Your Message or Project Idea</label>
+                  <textarea id="form-message" name="message" rows="4" placeholder="Tell me about what you'd like to build together..." required></textarea>
+                </div>
+                <button type="submit" class="btn-submit" id="btn-submit">
+                  <span>Send Message →</span>
+                </button>
+                <div class="form-toast" id="form-toast"></div>
+              </form>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Global Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="footer-logo">Netraa Ingale</span>
+      </div>
+      <div class="footer-right">
+        <a href="#hero-track" class="btn-back-top" id="btn-back-top">
+          <span>Back to Top</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Notification Toast Container -->
+  <div class="toast-popup" id="toast-popup"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
