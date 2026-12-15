@@ -6,10 +6,37 @@
 (function () {
   'use strict';
 
+  const navigationEntry = window.performance &&
+    window.performance.getEntriesByType('navigation')[0];
+  const isReload = navigationEntry && navigationEntry.type === 'reload';
+  if (isReload) {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    if (window.location.hash) {
+      window.history.replaceState(
+        window.history.state,
+        '',
+        window.location.pathname + window.location.search
+      );
+    }
+  }
+
   // --- Configuration ---
   const TOTAL_FRAMES = 80;
   const FRAME_PATH_PREFIX = 'frames/frame_';
   const FRAME_EXTENSION = '.jpg';
+  const CONTACT_TERMINAL_CONFIG = Object.freeze({
+    decodeDurationMs: 1200,
+    typingDelayMs: 25,
+    glitchMinDelayMs: 3000,
+    glitchMaxDelayMs: 5000,
+    glitchDurationMs: 200,
+    copyGlitchDurationMs: 200,
+    copyResetMs: 1500,
+    transmitStepMs: 90,
+    scrambleCharacters: '#@%&*/\\01'
+  });
 
   // Precomputed edge/background colors for each of the 80 frames
   // Seamlessly transitions from studio off-white (243,243,243) -> warm gaze -> deep pupil black (0,0,0)
@@ -152,14 +179,16 @@
     document.body.classList.remove('is-loading');
     preloader.classList.add('fade-out');
 
-    if (window.location.hash === '#overview' || window.location.hash === '#contact') {
+    if (isReload) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      updateScrollState();
+    } else if (window.location.hash) {
       requestAnimationFrame(() => {
-        const target = document.getElementById('overview');
+        const target = document.getElementById(window.location.hash.slice(1));
         if (target) {
           const y = target.getBoundingClientRect().top + window.scrollY;
           window.scrollTo({ top: y, behavior: 'instant' });
           target.classList.add('is-visible');
-          document.body.classList.add('terminal-active');
           updateScrollState();
         }
       });
@@ -228,8 +257,8 @@
 
     // 5. Dynamic Zoom Progression:
     // User requested: "as we go further zoom those images instead of adding background for them"
-    // Phase 1 (frames 0 to ~16): Centered 1:1 containment with comfortable breathing room.
-    // Phase 2 (frames 16 to ~44): Smoothly zooms up from 1:1 containment to 100% full-screen cover.
+    // Phase 1 (frames 0 to ~16): Centered wide laptop framing, or width-based phone framing.
+    // Phase 2 (frames 16 to ~44): Smoothly zooms into full-screen cover.
     // Phase 3 (frames 45 to 79): Full-screen immersion into the eye/pupil, ending in pure black.
     const docEl = document.documentElement;
     const isMobile = docEl.classList.contains('view-mode-mobile') ||
@@ -238,9 +267,8 @@
     const imgW = img.naturalWidth || 1080;
     const imgH = img.naturalHeight || 1080;
 
-    // Centered contain scale (Phase 1):
-    // Desktop Web remains untouched at 0.78.
-    // Phone view uses 0.90 of width so initial frame 0 is prominent, balanced, and not shrunken.
+    // Phase 1 keeps the portrait artwork contained with comfortable breathing room.
+    // Phone view uses 0.90 of width so the initial frame remains prominent.
     const containDim = isMobile ? (canvasW * 0.90) : (Math.min(canvasW, canvasH) * 0.78);
     const containScale = containDim / imgW;
 
@@ -328,236 +356,461 @@
     requestAnimationFrame(renderLoop);
   }
 
-  /**
-   * Smooth Entrance Observer for the Single-Screen Portfolio
-   */
-  function initOverviewReveal() {
-    const overview = document.getElementById('overview');
-    if (!overview) return;
+  function initPageExperience() {
+    const pages = Array.from(document.querySelectorAll('.portfolio-page'));
+    const intro = document.getElementById('overview');
+    const systemText = document.getElementById('intro-system-text');
+    const greetingText = document.getElementById('intro-greeting-text');
+    const systemLine = systemText ? systemText.closest('.intro-screen-line') : null;
+    const greetingLine = greetingText ? greetingText.closest('.intro-screen-line') : null;
+    const aboutPage = document.getElementById('about-card');
+    const aboutHeading = document.getElementById('about-heading');
+    const aboutHeadingText = document.getElementById('about-heading-text');
+    const summaryPage = document.getElementById('summary-card');
+    const summaryHeading = document.getElementById('summary-heading');
+    const summaryHeadingText = document.getElementById('summary-heading-text');
+    let introStarted = false;
+    let aboutHeadingStarted = false;
+    let summaryHeadingStarted = false;
+    let autoAdvanceTimer = null;
 
-    function setActive(active) {
-      if (active) {
-        overview.classList.add('is-visible');
-      }
-      document.body.classList.toggle('terminal-active', active);
+    function cancelAutoAdvance() {
+      if (autoAdvanceTimer === null) return;
+      window.clearTimeout(autoAdvanceTimer);
+      autoAdvanceTimer = null;
+      window.removeEventListener('wheel', cancelAutoAdvance);
+      window.removeEventListener('touchstart', cancelAutoAdvance);
+      window.removeEventListener('pointerdown', cancelAutoAdvance);
+      window.removeEventListener('keydown', cancelAutoAdvance);
     }
 
-    if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          setActive(entry.isIntersecting);
-        });
-      }, { threshold: 0.08 });
-      observer.observe(overview);
-    } else {
-      setActive(true);
-    }
-
-    // Reveal immediately if loaded scrolled down or anchored to #overview / #contact
-    if (window.location.hash === '#overview' || window.location.hash === '#contact') {
-      requestAnimationFrame(() => setActive(true));
-    }
-  }
-
-  /**
-   * Repeating Typewriter Effect (~80ms/char, repeats every 5 seconds)
-   * Applied to: "Hey there, I'm Netraa!", "Personality & Creative Side",
-   * "Engineering & Technical Focus", and "Let's Build Something Meaningful".
-   */
-  function initHeadingTypewriter() {
-    const headings = document.querySelectorAll('.js-typewriter-heading');
-    if (!headings.length) return;
-
-    const CHAR_DELAY_MS = 80;
-    const REPEAT_INTERVAL_MS = 5000;
-    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    function extractSegments(el) {
-      const segments = [];
-      Array.from(el.childNodes).forEach((node) => {
-        const raw = (node.textContent || '').replace(/\s+/g, ' ');
-        if (!raw) return;
-        segments.push({
-          text: raw,
-          className: node.nodeType === 1 ? node.className : ''
-        });
-      });
-      if (segments.length) {
-        segments[0].text = segments[0].text.replace(/^\s+/, '');
-        const last = segments[segments.length - 1];
-        last.text = last.text.replace(/\s+$/, '');
-      }
-      return segments.filter((seg) => seg.text.length > 0);
-    }
-
-    function createHeadingController(el) {
-      const segments = extractSegments(el);
-      if (!segments.length) return null;
-
-      if (prefersReducedMotion) {
-        return {
-          play() {}
-        };
-      }
-
-      // Build invisible sizer + live overlay inside the heading to reserve layout height
-      el.textContent = '';
-      el.classList.add('is-tw-ready');
-
-      const sizer = document.createElement('span');
-      sizer.className = 'tw-sizer';
-      sizer.setAttribute('aria-hidden', 'true');
-
-      const live = document.createElement('span');
-      live.className = 'tw-live';
-      live.setAttribute('aria-hidden', 'true');
-
-      const liveSpans = segments.map((seg) => {
-        const sizerSpan = document.createElement('span');
-        if (seg.className) sizerSpan.className = seg.className;
-        sizerSpan.textContent = seg.text;
-        sizer.appendChild(sizerSpan);
-
-        const liveSpan = document.createElement('span');
-        if (seg.className) liveSpan.className = seg.className;
-        live.appendChild(liveSpan);
-        return { target: liveSpan, full: seg.text };
-      });
-
-      const sizerCursor = document.createElement('span');
-      sizerCursor.className = 'typewriter-block-cursor is-sizer';
-      sizer.appendChild(sizerCursor);
-
-      const liveCursor = document.createElement('span');
-      liveCursor.className = 'typewriter-block-cursor';
-      live.appendChild(liveCursor);
-
-      el.appendChild(sizer);
-      el.appendChild(live);
-
-      const totalChars = liveSpans.reduce((sum, item) => sum + item.full.length, 0);
-      let charTimer = null;
-
-      return {
-        play() {
-          if (charTimer) {
-            clearInterval(charTimer);
-            charTimer = null;
-          }
-
-          let typed = 0;
-          liveSpans.forEach((item) => {
-            item.target.textContent = '';
+    function scheduleAutoAdvance() {
+      cancelAutoAdvance();
+      autoAdvanceTimer = window.setTimeout(() => {
+        autoAdvanceTimer = null;
+        window.removeEventListener('wheel', cancelAutoAdvance);
+        window.removeEventListener('touchstart', cancelAutoAdvance);
+        window.removeEventListener('pointerdown', cancelAutoAdvance);
+        window.removeEventListener('keydown', cancelAutoAdvance);
+        const aboutPage = document.getElementById('about-card');
+        if (aboutPage) {
+          const reducedMotion = window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          aboutPage.scrollIntoView({
+            behavior: reducedMotion ? 'auto' : 'smooth',
+            block: 'start'
           });
-
-          charTimer = setInterval(() => {
-            typed += 1;
-            let remaining = typed;
-            liveSpans.forEach((item) => {
-              if (remaining <= 0) {
-                item.target.textContent = '';
-              } else if (remaining >= item.full.length) {
-                item.target.textContent = item.full;
-                remaining -= item.full.length;
-              } else {
-                item.target.textContent = item.full.slice(0, remaining);
-                remaining = 0;
-              }
-            });
-
-            if (typed >= totalChars) {
-              clearInterval(charTimer);
-              charTimer = null;
-            }
-          }, CHAR_DELAY_MS);
         }
-      };
+      }, 1000);
+      window.addEventListener('wheel', cancelAutoAdvance, { passive: true });
+      window.addEventListener('touchstart', cancelAutoAdvance, { passive: true });
+      window.addEventListener('pointerdown', cancelAutoAdvance, { passive: true });
+      window.addEventListener('keydown', cancelAutoAdvance);
     }
 
-    const controllers = Array.from(headings)
-      .map(createHeadingController)
-      .filter(Boolean);
+    function typeLine(target, line, text, delay) {
+      if (!target || !line) return Promise.resolve();
+      line.classList.add('is-typing', 'has-cursor');
 
-    if (!controllers.length || prefersReducedMotion) return;
-
-    function playAll() {
-      controllers.forEach((ctrl) => ctrl.play());
+      return new Promise((resolve) => {
+        let index = 0;
+        function typeNextCharacter() {
+          target.textContent = text.slice(0, index + 1);
+          index += 1;
+          if (index >= text.length) {
+            line.classList.remove('is-typing');
+            line.classList.add('is-complete');
+            resolve();
+            return;
+          }
+          window.setTimeout(typeNextCharacter, delay);
+        }
+        typeNextCharacter();
+      });
     }
 
-    playAll();
-    setInterval(playAll, REPEAT_INTERVAL_MS);
+    function startIntro() {
+      if (introStarted || !systemText || !greetingText) return;
+      introStarted = true;
+
+      const reducedMotion = window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reducedMotion) {
+        systemText.textContent = '> system online';
+        greetingText.textContent = "Hey there, I'm Netraa!";
+        if (systemLine) systemLine.classList.add('is-complete');
+        if (greetingLine) greetingLine.classList.add('is-complete', 'has-cursor');
+        scheduleAutoAdvance();
+        return;
+      }
+
+      typeLine(systemText, systemLine, '> system online', 60)
+        .then(() => new Promise((resolve) => window.setTimeout(resolve, 350)))
+        .then(() => {
+          if (systemLine) systemLine.classList.remove('has-cursor');
+          return typeLine(greetingText, greetingLine, "Hey there, I'm Netraa!", 60);
+        })
+        .then(scheduleAutoAdvance);
+    }
+
+    function startSummaryHeading() {
+      if (summaryHeadingStarted || !summaryHeading || !summaryHeadingText) return;
+      summaryHeadingStarted = true;
+
+      const reducedMotion = window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reducedMotion) {
+        summaryHeadingText.textContent = 'Engineering & Technical Focus';
+        summaryHeading.classList.add('has-cursor');
+        return;
+      }
+
+      typeLine(summaryHeadingText, summaryHeading, 'Engineering & Technical Focus', 60);
+    }
+
+    function renderAboutHeadingHighlight() {
+      if (!aboutHeadingText) return;
+      const creative = document.createElement('span');
+      creative.className = 'editorial-italic';
+      creative.textContent = 'Creative';
+      aboutHeadingText.replaceChildren(
+        document.createTextNode('Personality & '),
+        creative,
+        document.createTextNode(' Side')
+      );
+    }
+
+    function startAboutHeading() {
+      if (aboutHeadingStarted || !aboutHeading || !aboutHeadingText) return;
+      aboutHeadingStarted = true;
+
+      const reducedMotion = window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reducedMotion) {
+        aboutHeadingText.textContent = 'Personality & Creative Side';
+        renderAboutHeadingHighlight();
+        aboutHeading.classList.add('is-complete', 'has-cursor');
+        return;
+      }
+
+      typeLine(aboutHeadingText, aboutHeading, 'Personality & Creative Side', 60)
+        .then(renderAboutHeadingHighlight);
+    }
+
+    if (!pages.length) return;
+
+    if (!('IntersectionObserver' in window)) {
+      function updateVisiblePage() {
+        let activePage = pages[0];
+        let activeRatio = 0;
+
+        pages.forEach((page) => {
+          const rect = page.getBoundingClientRect();
+          const visibleHeight = Math.max(0, Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0));
+          const ratio = visibleHeight / Math.max(1, Math.min(rect.height, window.innerHeight));
+          if (ratio >= 0.3) page.classList.add('is-visible');
+          if (ratio > activeRatio) {
+            activePage = page;
+            activeRatio = ratio;
+          }
+          if (page === intro && ratio >= 0.4) startIntro();
+          if (page === aboutPage && ratio >= 0.3) startAboutHeading();
+          if (page === summaryPage && ratio >= 0.3) startSummaryHeading();
+        });
+
+        const isContentPage = activePage !== intro && activeRatio >= 0.3;
+        document.body.classList.toggle('content-active', isContentPage);
+        document.body.classList.toggle('terminal-active', isContentPage);
+      }
+
+      window.addEventListener('scroll', updateVisiblePage, { passive: true });
+      window.addEventListener('resize', updateVisiblePage);
+      updateVisiblePage();
+      return;
+    }
+
+    const visibility = new Map(pages.map((page) => [page, 0]));
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        visibility.set(entry.target, entry.intersectionRatio);
+        if (entry.intersectionRatio >= 0.3) {
+          entry.target.classList.add('is-visible');
+        }
+        if (entry.target === summaryPage && entry.intersectionRatio >= 0.3) {
+          startSummaryHeading();
+        }
+        if (entry.target === aboutPage && entry.intersectionRatio >= 0.3) {
+          startAboutHeading();
+        }
+      });
+
+      const activePage = pages.reduce((best, page) =>
+        visibility.get(page) > visibility.get(best) ? page : best
+      , pages[0]);
+      const isContentPage = activePage !== intro && visibility.get(activePage) >= 0.3;
+      document.body.classList.toggle('content-active', isContentPage);
+      document.body.classList.toggle('terminal-active', isContentPage);
+
+      if (intro && visibility.get(intro) >= 0.4) {
+        startIntro();
+      }
+    }, { threshold: [0, 0.3, 0.4, 0.65] });
+
+    pages.forEach((page) => observer.observe(page));
   }
 
-  /**
-   * Single-Button View Mode Switcher (Mobile Version <-> Laptop Version)
-   */
-  function initViewModeSwitcher() {
-    const toggleBtn = document.getElementById('btn-view-toggle');
-    const toggleLabel = document.getElementById('view-toggle-label');
+  function initResponsiveLayout() {
     const docEl = document.documentElement;
     const STORAGE_KEY = 'netraa_view_mode';
 
-    let savedOverride = null;
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored === 'mobile' || stored === 'laptop') {
-        savedOverride = stored;
-      }
+      localStorage.removeItem(STORAGE_KEY);
     } catch (err) {}
 
-    function getViewportDefault() {
-      return window.innerWidth <= 960 ? 'mobile' : 'laptop';
-    }
-
-    function getActiveMode() {
-      return savedOverride || getViewportDefault();
-    }
-
-    function applyMode(mode, isExplicitOverride) {
+    function updateResponsiveLayout() {
       docEl.classList.remove('view-mode-mobile', 'view-mode-laptop');
-      if (isExplicitOverride) {
-        docEl.classList.add(mode === 'mobile' ? 'view-mode-mobile' : 'view-mode-laptop');
-      }
-
-      if (toggleBtn && toggleLabel) {
-        const nextLabel = mode === 'mobile' ? 'Laptop View' : 'Mobile View';
-        toggleLabel.textContent = nextLabel;
-        toggleBtn.setAttribute('aria-pressed', String(isExplicitOverride));
-        toggleBtn.setAttribute('aria-label', `Switch to ${nextLabel}`);
-      }
-
       resizeCanvas();
       updateScrollState();
     }
 
-    applyMode(getActiveMode(), savedOverride !== null);
+    updateResponsiveLayout();
+    window.addEventListener('resize', updateResponsiveLayout);
+  }
 
-    if (toggleBtn) {
-      toggleBtn.addEventListener('click', () => {
-        const current = getActiveMode();
-        const next = current === 'mobile' ? 'laptop' : 'mobile';
-        savedOverride = next;
-        try {
-          localStorage.setItem(STORAGE_KEY, next);
-        } catch (err) {}
-        applyMode(next, true);
-        showToast(next === 'mobile' ? 'Switched to Mobile Version' : 'Switched to Laptop Version');
+  // Section 04 terminal effects: decode, type, glitch, HUD clock, and form status.
+  function initContactTerminalEffects() {
+    const contactPage = document.querySelector('.contact-page');
+    if (!contactPage) return null;
+
+    const heading = document.getElementById('contact-heading');
+    const headingPrefix = document.getElementById('contact-heading-scramble-prefix');
+    const headingWord = document.getElementById('contact-heading-scramble-word');
+    const glitchWord = heading
+      ? heading.querySelector('.contact-heading-real .gradient-text')
+      : null;
+    const typedLines = contactPage.querySelectorAll('.contact-typed-line');
+    const statusOutput = document.getElementById('contact-status-output');
+    const statusAccessible = document.getElementById('contact-status-accessible');
+    const contactForm = document.getElementById('contact-form');
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let hasStarted = false;
+    let isVisible = false;
+    let isSending = false;
+    let statusRevision = 0;
+    let glitchTimer = null;
+    let glitchEndTimer = null;
+
+    const wait = (duration) => new Promise((resolve) => window.setTimeout(resolve, duration));
+
+    function publishStatus(text) {
+      if (statusAccessible) statusAccessible.textContent = text;
+    }
+
+    function setStatus(text) {
+      if (!statusOutput || isSending) return;
+      statusRevision += 1;
+      statusOutput.textContent = text;
+      publishStatus(text);
+    }
+
+    async function typeStatus(text, revision) {
+      if (!statusOutput || revision !== statusRevision) return;
+      if (prefersReducedMotion) {
+        statusOutput.textContent = text;
+        publishStatus(text);
+        return;
+      }
+
+      statusOutput.textContent = '';
+      for (let index = 0; index < text.length; index += 1) {
+        if (revision !== statusRevision) return;
+        statusOutput.textContent = text.slice(0, index + 1);
+        await wait(CONTACT_TERMINAL_CONFIG.typingDelayMs);
+      }
+      if (revision === statusRevision) publishStatus(text);
+    }
+
+    async function startSendSequence() {
+      isSending = true;
+      const revision = ++statusRevision;
+
+      if (prefersReducedMotion) {
+        const progress = `> transmitting ${'▓'.repeat(6)}`;
+        if (statusOutput) statusOutput.textContent = progress;
+        publishStatus(progress);
+        return revision;
+      }
+
+      await typeStatus('> encrypting...', revision);
+      await wait(180);
+      if (revision !== statusRevision) return revision;
+
+      const prefix = '> transmitting ';
+      await typeStatus(prefix, revision);
+      for (let filled = 1; filled <= 6; filled += 1) {
+        if (revision !== statusRevision) return revision;
+        const bar = `${'▓'.repeat(filled)}${'░'.repeat(6 - filled)}`;
+        if (statusOutput) statusOutput.textContent = `${prefix}${bar}`;
+        await wait(CONTACT_TERMINAL_CONFIG.transmitStepMs);
+      }
+      if (revision === statusRevision) publishStatus(`${prefix}${'▓'.repeat(6)}`);
+      return revision;
+    }
+
+    async function finishSendSequence(revision, message) {
+      if (revision === statusRevision) await typeStatus(message, revision);
+    }
+
+    function endSendSequence(revision) {
+      if (revision === statusRevision) isSending = false;
+    }
+
+    function typeReservedLine(line, keepCursor) {
+      const reserve = line.querySelector('.contact-typed-reserve');
+      const output = line.querySelector('.contact-typed-output');
+      if (!reserve || !output || prefersReducedMotion) return Promise.resolve();
+
+      const text = reserve.textContent;
+      output.textContent = '';
+      line.classList.remove('is-typed', 'has-cursor');
+      line.classList.add('is-typing');
+
+      return (async () => {
+        for (const character of text) {
+          output.textContent += character;
+          await wait(CONTACT_TERMINAL_CONFIG.typingDelayMs);
+        }
+        line.classList.remove('is-typing');
+        line.classList.add('is-typed');
+        if (keepCursor) line.classList.add('has-cursor');
+      })();
+    }
+
+    function renderScrambledPart(text, offset, revealedCount) {
+      return Array.from(text, (character, index) => {
+        if (character === ' ' || offset + index < revealedCount) return character;
+        const chars = CONTACT_TERMINAL_CONFIG.scrambleCharacters;
+        return chars[Math.floor(Math.random() * chars.length)];
+      }).join('');
+    }
+
+    function decodeHeading() {
+      if (!heading || !headingPrefix || !headingWord || prefersReducedMotion) return;
+
+      const prefixText = "Let's Build Something ";
+      const wordText = 'Meaningful';
+      const totalCharacters = prefixText.length + wordText.length;
+      const startTime = performance.now();
+      heading.classList.add('is-decoding');
+
+      function update(now) {
+        const progress = Math.min(1, (now - startTime) / CONTACT_TERMINAL_CONFIG.decodeDurationMs);
+        const revealedCount = Math.floor(progress * totalCharacters);
+        headingPrefix.textContent = renderScrambledPart(prefixText, 0, revealedCount);
+        headingWord.textContent = renderScrambledPart(wordText, prefixText.length, revealedCount);
+
+        if (progress < 1) {
+          window.requestAnimationFrame(update);
+        } else {
+          heading.classList.remove('is-decoding');
+          headingPrefix.textContent = '';
+          headingWord.textContent = '';
+        }
+      }
+
+      window.requestAnimationFrame(update);
+    }
+
+    function stopGlitch() {
+      if (glitchTimer !== null) window.clearTimeout(glitchTimer);
+      if (glitchEndTimer !== null) window.clearTimeout(glitchEndTimer);
+      glitchTimer = null;
+      glitchEndTimer = null;
+      if (glitchWord) glitchWord.classList.remove('is-glitching');
+    }
+
+    function scheduleGlitch() {
+      if (!isVisible || prefersReducedMotion || !glitchWord || glitchTimer !== null) return;
+      const delayRange = CONTACT_TERMINAL_CONFIG.glitchMaxDelayMs -
+        CONTACT_TERMINAL_CONFIG.glitchMinDelayMs;
+      const delay = CONTACT_TERMINAL_CONFIG.glitchMinDelayMs +
+        Math.random() * delayRange;
+
+      glitchTimer = window.setTimeout(() => {
+        glitchTimer = null;
+        if (!isVisible) return;
+        glitchWord.classList.add('is-glitching');
+        glitchEndTimer = window.setTimeout(() => {
+          glitchWord.classList.remove('is-glitching');
+          glitchEndTimer = null;
+          scheduleGlitch();
+        }, CONTACT_TERMINAL_CONFIG.glitchDurationMs);
+      }, delay);
+    }
+
+    function startEffects() {
+      if (hasStarted) return;
+      hasStarted = true;
+      decodeHeading();
+      if (typedLines.length > 0) {
+        void (async () => {
+          await typeReservedLine(typedLines[0], false);
+          if (typedLines[1]) await typeReservedLine(typedLines[1], true);
+        })();
+      }
+    }
+
+    if ('IntersectionObserver' in window) {
+      const contactObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          const nowVisible = entry.isIntersecting && entry.intersectionRatio >= 0.3;
+          if (nowVisible && !isVisible) {
+            isVisible = true;
+            startEffects();
+            scheduleGlitch();
+          } else if (!nowVisible && isVisible) {
+            isVisible = false;
+            stopGlitch();
+          }
+        });
+      }, { threshold: [0, 0.3] });
+      contactObserver.observe(contactPage);
+    } else {
+      isVisible = true;
+      startEffects();
+      scheduleGlitch();
+    }
+
+    if (contactForm) {
+      const editableFieldSelector = 'input:not([type="hidden"]), textarea';
+      contactForm.addEventListener('focusin', (event) => {
+        if (event.target instanceof HTMLElement && event.target.matches(editableFieldSelector)) {
+          setStatus('> awaiting input_');
+        }
+      });
+      contactForm.addEventListener('focusout', (event) => {
+        if (event.relatedTarget instanceof HTMLElement &&
+            event.relatedTarget.matches(editableFieldSelector)) return;
+        setStatus('> SYS.READY_');
       });
     }
 
-    window.addEventListener('resize', () => {
-      if (savedOverride === null) {
-        applyMode(getViewportDefault(), false);
-      }
-    });
+    return {
+      prefersReducedMotion,
+      setStatus,
+      startSendSequence,
+      finishSendSequence,
+      endSendSequence
+    };
   }
 
   /**
    * Interactive Features (Reveal, Copy Email, Cursor Glow & Greeting Eyes)
    */
   function initInteractiveFeatures() {
-    initOverviewReveal();
-    initHeadingTypewriter();
+    initPageExperience();
+    const contactTerminal = initContactTerminalEffects();
 
     // Copy Email to Clipboard
     const copyBtn = document.getElementById('btn-copy-email');
@@ -565,20 +818,85 @@
     const emailElem = document.getElementById('email-address');
 
     if (copyBtn && emailElem) {
-      copyBtn.addEventListener('click', () => {
-        const email = emailElem.textContent.trim();
+      let copyResetTimer = null;
+      let copyGlitchTimer = null;
+      const defaultCopyAriaLabel = copyBtn.getAttribute('aria-label') || 'Copy email address';
+
+      function fallbackCopy(text) {
+        const temporaryInput = document.createElement('textarea');
+        temporaryInput.value = text;
+        temporaryInput.setAttribute('readonly', '');
+        temporaryInput.style.position = 'fixed';
+        temporaryInput.style.opacity = '0';
+        document.body.appendChild(temporaryInput);
+        temporaryInput.select();
+        const copied = document.execCommand('copy');
+        temporaryInput.remove();
+        if (!copied) throw new Error('Clipboard access is unavailable.');
+      }
+
+      async function copyEmail(text) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(email).then(() => {
-            showToast('Email copied to clipboard! ✨');
-            if (copyText) copyText.textContent = 'Copied!';
-            setTimeout(() => {
-              if (copyText) copyText.textContent = 'Copy';
-            }, 2500);
-          }).catch(() => {
-            showToast(`Email: ${email}`);
-          });
-        } else {
-          showToast(`Email: ${email}`);
+          try {
+            await navigator.clipboard.writeText(text);
+            return;
+          } catch {
+            fallbackCopy(text);
+            return;
+          }
+        }
+        fallbackCopy(text);
+      }
+
+      function scrambleCopyFeedback() {
+        if (!copyText) return;
+        const finalText = 'COPIED ✓';
+        if (!contactTerminal || contactTerminal.prefersReducedMotion) {
+          copyText.textContent = finalText;
+          return;
+        }
+
+        const chars = CONTACT_TERMINAL_CONFIG.scrambleCharacters;
+        const startedAt = performance.now();
+        const render = (now) => {
+          const progress = Math.min(1, (now - startedAt) /
+            CONTACT_TERMINAL_CONFIG.copyGlitchDurationMs);
+          const resolved = Math.floor(progress * finalText.length);
+          copyText.textContent = Array.from(finalText, (character, index) => {
+            if (character === ' ' || index < resolved) return character;
+            return chars[Math.floor(Math.random() * chars.length)];
+          }).join('');
+          if (progress < 1) {
+            window.requestAnimationFrame(render);
+          } else {
+            copyText.textContent = finalText;
+          }
+        };
+        copyBtn.classList.add('is-copy-glitch');
+        window.requestAnimationFrame(render);
+        copyGlitchTimer = window.setTimeout(() => {
+          copyBtn.classList.remove('is-copy-glitch');
+        }, CONTACT_TERMINAL_CONFIG.copyGlitchDurationMs);
+      }
+
+      copyBtn.addEventListener('click', async () => {
+        const email = emailElem.textContent.trim();
+        try {
+          await copyEmail(email);
+          showToast('Email copied to clipboard!');
+          copyBtn.setAttribute('aria-label', 'Email copied to clipboard');
+          if (copyResetTimer !== null) window.clearTimeout(copyResetTimer);
+          if (copyGlitchTimer !== null) window.clearTimeout(copyGlitchTimer);
+          scrambleCopyFeedback();
+          copyResetTimer = window.setTimeout(() => {
+            if (copyText) copyText.textContent = 'Copy';
+            copyBtn.classList.remove('is-copy-glitch');
+            copyBtn.setAttribute('aria-label', defaultCopyAriaLabel);
+          }, CONTACT_TERMINAL_CONFIG.copyResetMs);
+        } catch (err) {
+          console.error('Email copy failed:', err);
+          showToast(`Could not copy email. ${email}`);
+          if (contactTerminal) contactTerminal.setStatus('> copy failed_');
         }
       });
     }
@@ -611,6 +929,7 @@
         formToast.className = 'form-toast success';
         formToast.style.display = 'block';
       }
+      if (contactTerminal) contactTerminal.setStatus('> sent ✓');
       showToast('Message sent successfully!');
       try {
         window.history.replaceState({}, document.title, window.location.pathname + '#overview');
@@ -670,6 +989,10 @@
           formToast.className = 'form-toast';
         }
 
+        let terminalSequence = null;
+        const sequencePromise = contactTerminal
+          ? contactTerminal.startSendSequence()
+          : null;
         const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
         const timeoutId = controller ? setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS) : null;
 
@@ -711,6 +1034,10 @@
 
           const isSuccess = response.ok && (result.success === true || result.success === 'true');
           if (isSuccess) {
+            if (sequencePromise) {
+              terminalSequence = await sequencePromise;
+              await contactTerminal.finishSendSequence(terminalSequence, '> sent ✓');
+            }
             if (formToast) {
               formToast.textContent = `Thank you, ${name}! Your message has been sent.`;
               formToast.className = 'form-toast success';
@@ -734,6 +1061,10 @@
           throw new Error(serverMsg || `Delivery failed (HTTP ${response.status}). Please try again.`);
         } catch (err) {
           console.error('Contact form submission error:', err);
+          if (sequencePromise) {
+            terminalSequence = await sequencePromise;
+            await contactTerminal.finishSendSequence(terminalSequence, '> transmission failed');
+          }
 
           let detail = 'Could not send message. ';
           if (err && err.name === 'AbortError') {
@@ -764,6 +1095,9 @@
           if (timeoutId) {
             clearTimeout(timeoutId);
           }
+          if (contactTerminal && terminalSequence !== null) {
+            contactTerminal.endSendSequence(terminalSequence);
+          }
           // Always reset loading state & button after every submission (success, error, or timeout)
           resetSubmitState();
         }
@@ -771,7 +1105,7 @@
     }
 
     // View Mode Toggle (Mobile Version <-> Laptop Version)
-    initViewModeSwitcher();
+    initResponsiveLayout();
 
     // Mouse Glow Follower & Greeting Eyes Cursor Tracking
     window.addEventListener('pointermove', (e) => {
