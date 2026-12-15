@@ -13,7 +13,7 @@
   <!-- Google Fonts (Original Hero + Terminal Main Screen) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Caveat:wght@600;700&family=Fraunces:ital,opsz,wght@1,144,800&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Quicksand:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Caveat:wght@600;700&family=Fraunces:ital,opsz,wght@1,144,800&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Quicksand:wght@500;600&family=Sen:wght@400..800&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Bitcount+Grid+Double:wght@100..900&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
 
@@ -23,6 +23,8 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="is-loading">
+  <!-- Fixed CRT overlay for subtle terminal scanlines and flicker. -->
+  <div class="crt-overlay" aria-hidden="true"></div>
 
   <!-- Preloader Screen -->
   <div id="preloader" class="preloader">
@@ -77,7 +79,6 @@
         <span class="txt" aria-hidden="true"><span style="--r:-5deg;--y:.04em">s</span><span style="--r:3deg;--y:-.04em">c</span><span style="--r:-3deg;--y:.03em">r</span><span style="--r:5deg;--y:-.03em">o</span><span style="--r:-4deg;--y:.04em">l</span><span style="--r:0deg;--y:0">l</span><span style="--r:4deg;--y:-.04em"> </span><span style="--r:-3deg;--y:.03em">d</span><span style="--r:3deg;--y:-.04em">o</span><span style="--r:-5deg;--y:.03em">w</span><span style="--r:2deg;--y:-.02em">n</span></span>
         <svg viewBox="0 0 40 60" aria-hidden="true"><path d="M20 4C8 18 32 30 20 52"/><path d="M10 43 20 54 30 43"/></svg>
       </a>
-
       <!-- Live Scrubbing HUD Indicator -->
       <div class="hero-hud">
         <div class="hud-progress-track">
@@ -95,90 +96,112 @@
   </section>
 
 
-  <!-- ============================================== -->
-  <!-- MAIN SINGLE-SCREEN PORTFOLIO (After Intro)     -->
-  <!-- ============================================== -->
+  <!-- Full-screen portfolio scenes after the original opening animation -->
   <main class="main-content" id="main-content">
-    <section class="portfolio-main-screen" id="overview" aria-label="Netraa Ingale Portfolio">
-      <!-- Non-blocking Terminal Scanline (Active only after hero animation) -->
-      <div class="terminal-scanline" aria-hidden="true"></div>
-      <!-- Seamless Artistic Backdrop -->
-      <div class="portfolio-backdrop" aria-hidden="true">
-        <svg width="0" height="0" style="position:absolute">
-          <defs>
-            <symbol id="bg-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.500-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.500-7 10-7 10z"/></symbol>
-            <symbol id="bg-sparkle" viewBox="0 0 24 24"><path d="M12 2c.8 5 2.500 7.200 8 10-5.500 2.800-7.200 5-8 10-.8-5-2.500-7.200-8-10 5.500-2.800 7.200-5 8-10z"/></symbol>
-            <symbol id="bg-star" viewBox="0 0 24 24"><path d="M12 2l2.900 6.800 7.100.6-5.400 4.700 1.600 7-6.200-3.700-6.200 3.700 1.600-7L2 9.400l7.100-.6z"/></symbol>
-          </defs>
-        </svg>
-        <svg class="backdrop-doodle d-1" style="left:4%; top:10%; transform:rotate(-12deg)"><use href="#bg-sparkle"/></svg>
-        <svg class="backdrop-doodle d-2" style="right:5%; top:12%; transform:rotate(14deg)"><use href="#bg-heart"/></svg>
-        <svg class="backdrop-doodle d-3" style="left:6%; bottom:12%; transform:rotate(10deg)"><use href="#bg-star"/></svg>
-        <svg class="backdrop-doodle d-4" style="right:6%; bottom:10%; transform:rotate(-10deg)"><use href="#bg-sparkle"/></svg>
+    <section class="intro-screen portfolio-page" id="overview" aria-label="Introduction">
+      <div class="intro-screen-content">
+        <p class="intro-screen-line" aria-label="&gt; system online">
+          <span id="intro-system-text"></span><span class="intro-cursor" aria-hidden="true"></span>
+        </p>
+        <h1 class="intro-screen-line" aria-label="Hey there, I'm Netraa!">
+          <span id="intro-greeting-text"></span><span class="intro-cursor" aria-hidden="true"></span>
+        </h1>
       </div>
+    </section>
 
-      <div class="container">
-        <!-- Terminal Navigation Bar -->
-        <nav class="terminal-nav" aria-label="Portfolio sections">
-          <a href="#hero-track" class="terminal-nav-brand">NETRAA.SYS</a>
-          <div class="terminal-nav-links">
-            <a href="#about-card">01 // about</a>
-            <a href="#summary-card">02 // work</a>
-            <a href="#contact">03 // contact</a>
-            <button type="button" class="view-toggle-btn" id="btn-view-toggle" aria-pressed="false" title="Switch between Mobile and Laptop view">
-              <span id="view-toggle-label">Mobile View</span>
-            </button>
-          </div>
-        </nav>
+    <nav class="terminal-nav" aria-label="Portfolio sections">
+      <a href="#overview" class="terminal-nav-brand">NETRAA.SYS</a>
+      <div class="terminal-nav-links">
+        <a href="#about-card" aria-label="01 // about me"><span class="nav-full">01 // about</span><span class="nav-compact">01</span></a>
+        <a href="#summary-card" aria-label="02 // professional summary"><span class="nav-full">02 // work</span><span class="nav-compact">02</span></a>
+        <a href="#fun-page" aria-label="03 // some fun"><span class="nav-full">03 // fun</span><span class="nav-compact">03</span></a>
+        <a href="#contact" aria-label="04 // get in touch"><span class="nav-full">04 // contact</span><span class="nav-compact">04</span></a>
+      </div>
+    </nav>
 
-        <div class="portfolio-bento-grid" id="portfolio-grid">
+    <section class="portfolio-page about-page" id="about-card" aria-labelledby="about-heading">
+      <div class="about-project-background" aria-hidden="true">
+        <iframe
+          src="https://netra2806.github.io/red-lily/"
+          title="Red Lily animated background"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          sandbox="allow-scripts"
+          tabindex="-1"></iframe>
+      </div>
+      <div class="page-inner about-layout">
+        <div class="about-content">
+          <span class="area-badge">01 // about me</span>
+          <h2 class="page-title" id="about-heading" aria-label="Personality &amp; Creative Side">
+            <span id="about-heading-text"></span><span class="about-typewriter-cursor" aria-hidden="true"></span>
+          </h2>
+          <p class="bento-text about-copy">
+            Not just a tech girl, but an artsy soul with a curious mind and endless little interests. I love creating, exploring and turning random ideas into something cool. Inspired by Pinterest finds, good music, pretty places and little everyday moments.
+          </p>
+        </div>
+      </div>
+    </section>
 
-          <!-- 1. INTRODUCTION -->
-          <header class="bento-intro-header" aria-labelledby="intro-heading">
-            <div class="system-status-line">
-              <span class="typing-text">&gt; system online</span><span class="blink-cursor" aria-hidden="true">_</span>
-            </div>
-            <h1 class="intro-title js-typewriter-heading" id="intro-heading" aria-label="Hey there, I'm Netraa!">Hey there, I'm <span class="intro-name-pink">Netraa!</span></h1>
-          </header>
+    <section class="portfolio-page summary-page" id="summary-card" aria-labelledby="summary-heading">
+      <div class="page-inner">
+        <span class="area-badge">02 // professional summary</span>
+        <h2 class="page-title" id="summary-heading" aria-label="Engineering &amp; Technical Focus">
+          <span id="summary-heading-text"></span><span class="summary-typewriter-cursor" aria-hidden="true"></span>
+        </h2>
+        <p class="bento-text">
+          Building a versatile foundation in Artificial Intelligence &amp; Data Science through programming, interactive web development, and creative problem-solving.
+        </p>
+        <ul class="bento-list">
+          <li>Third-year B.Tech student specializing in <strong>Artificial Intelligence &amp; Data Science</strong>.</li>
+          <li>Hands-on experience across programming languages, web development, and practical digital projects.</li>
+          <li>Active core member of the departmental committee (Phoenix).</li>
+          <li>Open to <strong>internships</strong> and <strong>collaborative tech projects</strong>.</li>
+        </ul>
+      </div>
+      <div class="summary-cat-sticker" aria-hidden="true"></div>
+    </section>
 
-          <!-- 2. ABOUT ME -->
-          <article class="bento-card about-card-bento" id="about-card" aria-labelledby="about-heading">
-            <span class="area-badge badge-pink">01 // about me</span>
-            <h2 class="bento-title js-typewriter-heading" id="about-heading" aria-label="Personality &amp; Creative Side">
-              Personality &amp; <span class="editorial-italic">Creative</span> Side
-            </h2>
-            <p class="bento-text about-copy">
-              Not just a tech girl, but an artsy soul with a curious mind and endless little interests. I love creating, exploring and turning random ideas into something cool. Inspired by Pinterest finds, good music, pretty places and little everyday moments.
-            </p>
-          </article>
+    <section class="portfolio-page fun-page" id="fun-page" aria-label="Some fun">
+      <div class="fun-background">
+        <iframe
+          id="fish-background-frame"
+          src="https://netra2806.github.io/fish/"
+          title="Interactive Fish background with theme toggle"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          tabindex="0"></iframe>
+      </div>
+      <div class="page-inner">
+        <span class="area-badge">03 // some fun</span>
+        <a
+          class="fun-art-button"
+          href="project.html"
+          title="View some digital art">View some digital art</a>
+      </div>
+    </section>
 
-          <!-- 3. PROFESSIONAL SUMMARY -->
-          <article class="bento-card summary-card-bento" id="summary-card" aria-labelledby="summary-heading">
-            <span class="area-badge badge-cyan">02 // professional summary</span>
-            <h2 class="bento-title js-typewriter-heading" id="summary-heading" aria-label="Engineering &amp; Technical Focus">
-              Engineering &amp; Technical Focus
-            </h2>
-            <p class="bento-text">
-              Building a versatile foundation in Artificial Intelligence &amp; Data Science through programming, interactive web development, and creative problem-solving.
-            </p>
-            <ul class="bento-list">
-              <li>Third-year B.Tech student specializing in <strong>Artificial Intelligence &amp; Data Science</strong>.</li>
-              <li>Hands-on experience across programming languages, web development, and practical digital projects.</li>
-              <li>Active core member of the departmental committee (Phoenix).</li>
-              <li>Open to <strong>internships</strong> and <strong>collaborative tech projects</strong>.</li>
-            </ul>
-          </article>
-
-          <!-- 4. GET IN TOUCH -->
-          <section class="bento-card contact-bar-bento" id="contact" aria-labelledby="contact-heading">
+    <section class="portfolio-page contact-page" id="contact" aria-labelledby="contact-heading">
+      <!-- Section 04 system status HUD. -->
+      <div class="contact-hud">
+        <span class="contact-hud-status">SYS.ONLINE <span aria-hidden="true">●</span></span>
+      </div>
+      <div class="contact-bar-bento" aria-label="Get in touch">
             <div class="contact-bar-left">
               <div class="contact-bar-info">
-                <span class="area-badge">03 // get in touch</span>
-                <h2 class="contact-bar-title js-typewriter-heading" id="contact-heading" aria-label="Let's Build Something Meaningful">
-                  Let's Build Something <span class="gradient-text">Meaningful</span>
+                <!-- Keep the real strings in place for layout and accessibility while the overlays animate. -->
+                <span class="area-badge contact-typed-line" aria-label="04 // get in touch">
+                  <span class="contact-typed-reserve" aria-hidden="true">04 // get in touch</span>
+                  <span class="contact-typed-output" aria-hidden="true"></span>
+                </span>
+                <h2 class="contact-bar-title" id="contact-heading" aria-label="Let's Build Something Meaningful">
+                  <span class="contact-heading-real" aria-hidden="true">Let's Build Something <span class="gradient-text">Meaningful</span></span>
+                  <span class="contact-heading-scramble" aria-hidden="true">
+                    <span id="contact-heading-scramble-prefix"></span><span id="contact-heading-scramble-word" class="gradient-text"></span>
+                  </span>
                 </h2>
-                <p class="contact-bar-sub">
-                  Open to internship opportunities, collaborative tech projects, or a friendly hello.
+                <p class="contact-bar-sub contact-typed-line" aria-label="Open to internship opportunities, collaborative tech projects, or a friendly hello.">
+                  <span class="contact-typed-reserve" aria-hidden="true">Open to internship opportunities, collaborative tech projects, or a friendly hello.</span>
+                  <span class="contact-typed-output" aria-hidden="true"></span>
                 </p>
               </div>
 
@@ -242,10 +265,11 @@
                 </button>
               </div>
               <div class="form-toast" id="form-toast"></div>
+              <div class="contact-terminal-status" id="contact-status" role="status" aria-live="polite" aria-atomic="true">
+                <span id="contact-status-output" aria-hidden="true">&gt; SYS.READY_</span>
+                <span class="contact-visually-hidden" id="contact-status-accessible">System ready.</span>
+              </div>
             </form>
-          </section>
-
-        </div>
       </div>
     </section>
   </main>
