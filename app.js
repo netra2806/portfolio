@@ -938,7 +938,7 @@
 
     if (contactForm) {
       let isSubmitting = false;
-      const FETCH_TIMEOUT_MS = 10000;
+      const FETCH_TIMEOUT_MS = 180000;
       const defaultBtnHTML = submitBtn ? submitBtn.innerHTML : '<span>Send Message &rarr;</span>';
 
       function resetSubmitState() {
@@ -1068,7 +1068,7 @@
 
           let detail = 'Could not send message. ';
           if (err && err.name === 'AbortError') {
-            detail = 'Request timed out after 10 seconds. Please check your connection and try again. ';
+            detail = 'We could not confirm delivery after 3 minutes. Your message may still arrive; please check your inbox before trying again. ';
           } else if (err && (err.name === 'TypeError' || err.message === 'Failed to fetch')) {
             detail = 'Network error or blocked request. Please check your connection or ';
           } else if (err && err.message) {
@@ -1090,7 +1090,7 @@
             formToast.className = 'form-toast error';
             formToast.style.display = 'block';
           }
-          showToast(err && err.name === 'AbortError' ? 'Request timed out. Try again.' : 'Message could not be sent.');
+          showToast(err && err.name === 'AbortError' ? 'Delivery unconfirmed. Check your inbox before retrying.' : 'Message could not be sent.');
         } finally {
           if (timeoutId) {
             clearTimeout(timeoutId);
