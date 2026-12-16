@@ -338,12 +338,11 @@
   }
 
   /**
-   * Buttery Smooth RAF (RequestAnimationFrame) LERP Loop
+   * Scroll-linked frame rendering
    */
   function renderLoop() {
-    const delta = targetFrame - currentFrame;
-    if (Math.abs(delta) > 0.003) {
-      currentFrame += delta * 0.15; // smooth lag
+    if (Math.abs(targetFrame - currentFrame) > 0.003) {
+      currentFrame = targetFrame;
       const frameIndex = Math.min(TOTAL_FRAMES - 1, Math.max(0, Math.round(currentFrame)));
 
       renderFrame(frameIndex, currentFrame);
@@ -939,7 +938,11 @@
     if (contactForm) {
       let isSubmitting = false;
       const FETCH_TIMEOUT_MS = 180000;
+<<<<<<< HEAD
       const defaultBtnHTML = submitBtn ? submitBtn.innerHTML : '<span>Send Message &rarr;</span>';
+=======
+      const defaultBtnHTML = submitBtn ? submitBtn.innerHTML : '<span>Send</span>';
+>>>>>>> 58daa68 (Updated portfolio)
 
       function resetSubmitState() {
         isSubmitting = false;
@@ -981,7 +984,7 @@
         isSubmitting = true;
         if (submitBtn) {
           submitBtn.disabled = true;
-          submitBtn.innerHTML = '<span>Sending...</span>';
+          submitBtn.innerHTML = '<span>Send</span>';
         }
 
         if (formToast) {
