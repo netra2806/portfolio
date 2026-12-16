@@ -938,11 +938,7 @@
     if (contactForm) {
       let isSubmitting = false;
       const FETCH_TIMEOUT_MS = 180000;
-<<<<<<< HEAD
-      const defaultBtnHTML = submitBtn ? submitBtn.innerHTML : '<span>Send Message &rarr;</span>';
-=======
       const defaultBtnHTML = submitBtn ? submitBtn.innerHTML : '<span>Send</span>';
->>>>>>> 58daa68 (Updated portfolio)
 
       function resetSubmitState() {
         isSubmitting = false;
