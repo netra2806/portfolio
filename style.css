@@ -1768,9 +1768,9 @@ html.view-mode-laptop .contact-form-bottom {
    CINEMATIC FULL-VIEWPORT PORTFOLIO SCENES
    ========================================================================== */
 html {
-  scroll-snap-type: y mandatory;
+  scroll-snap-type: none;
   scroll-padding: 0;
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   background: var(--term-bg);
 }
 
@@ -2624,6 +2624,10 @@ body.content-active .terminal-nav {
     padding: 6rem 1.1rem 1.5rem;
   }
 
+  .portfolio-page::after {
+    clip-path: none;
+  }
+
   .fun-page {
     padding-top: 3.75rem;
     padding-bottom: 3.75rem;
@@ -3181,7 +3185,7 @@ body.content-active .terminal-nav {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-    scroll-snap-type: y proximity;
+    scroll-snap-type: none;
   }
 
   .crt-overlay {
